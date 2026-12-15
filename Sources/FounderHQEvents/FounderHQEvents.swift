@@ -304,7 +304,7 @@ public struct FounderHQEventsConfiguration: Sendable {
 
 public final class FounderHQEvents: @unchecked Sendable {
     public static let sdkName = "FounderHQEvents"
-    public static let sdkVersion = "1.3.0"
+    public static let sdkVersion = "1.4.0"
 
     private let apiKey: String
     private let configuration: FounderHQEventsConfiguration
@@ -415,16 +415,44 @@ public final class FounderHQEvents: @unchecked Sendable {
         }
     }
 
-    public func capture(_ event: String, properties: [String: Any] = [:]) {
+    /**
+     Records an event. Pass `nonInteractive: true` for an event the person did
+     not cause (a background refresh, a scheduled task): it still counts in
+     charts, funnels and sequence triggers, but it does not make the person
+     active and does not start or extend a session. It sends
+     `$non_interactive: true` in the properties.
+     */
+    public func capture(
+        _ event: String,
+        properties: [String: Any] = [:],
+        nonInteractive: Bool = false
+    ) {
+        let properties = Self.withNonInteractive(properties, nonInteractive)
         _ = enqueueInvocation { [weak self] in
             await self?.captureOperation(event, properties: properties)
         }
     }
 
-    public func captureAndWait(_ event: String, properties: [String: Any] = [:]) async {
+    public func captureAndWait(
+        _ event: String,
+        properties: [String: Any] = [:],
+        nonInteractive: Bool = false
+    ) async {
+        let properties = Self.withNonInteractive(properties, nonInteractive)
         await enqueueInvocation { [weak self] in
             await self?.captureOperation(event, properties: properties)
         }.value
+    }
+
+    /// Adds `$non_interactive: true` when asked. False keeps a raw property.
+    private static func withNonInteractive(
+        _ properties: [String: Any],
+        _ nonInteractive: Bool
+    ) -> [String: Any] {
+        guard nonInteractive else { return properties }
+        var marked = properties
+        marked[FounderHQProtocolConstants.nonInteractiveProperty] = JSONValue.bool(true)
+        return marked
     }
 
     private func captureOperation(_ event: String, properties: [String: Any]) async {
@@ -1479,7 +1507,13 @@ public final class FounderHQEvents: @unchecked Sendable {
 
     private func captureCore(_ name: String, properties: JSONObject) async {
         guard isAllowedEvent(name), !(await state.isOptedOut) else { return }
-        let captureIdentity = await state.identityForCapture()
+        // A non-interactive event is no activity: it neither starts a session
+        // nor keeps one alive, so it reads the identity as it is.
+        let nonInteractive =
+            properties[FounderHQProtocolConstants.nonInteractiveProperty] == .bool(true)
+        let captureIdentity = nonInteractive
+            ? SessionIdentityResult(identity: await state.identitySnapshot(), rotated: false)
+            : await state.identityForCapture()
         if captureIdentity.rotated,
            await capturePolicy.sessions,
            name != "$session_start" {

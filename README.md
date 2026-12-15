@@ -6,18 +6,18 @@ In Xcode, choose **File → Add Package Dependencies** and enter:
 
 `https://github.com/FounderHQ/founderhq-events-ios`
 
-Select version **1.3.0** or later. Swift Package Manager is the recommended installation method.
+Select version **1.4.0** or later. Swift Package Manager is the recommended installation method.
 
 For CocoaPods:
 
 ```ruby
-pod 'FounderHQEvents', '~> 1.3.0'
+pod 'FounderHQEvents', '~> 1.4.0'
 ```
 
 For installation directly from the release tag:
 
 ```ruby
-pod 'FounderHQEvents', :git => 'https://github.com/FounderHQ/founderhq-events-ios.git', :tag => 'v1.3.0'
+pod 'FounderHQEvents', :git => 'https://github.com/FounderHQ/founderhq-events-ios.git', :tag => 'v1.4.0'
 ```
 
 Both installation methods use the same Swift implementation. Requires iOS 15 or later.
@@ -33,6 +33,16 @@ Version 1.2.0 sends protocol v2 requests to `POST /i/v2/e`, emits
 `$session_start`, uses UUIDv7 sessions and screen-scoped `$screen_id` values,
 and reports screen/viewport dimensions in physical pixels. Automatic facts use
 the canonical `$` taxonomy and deep links recognize all 24 campaign keys.
+
+For an event the person did not cause (a background refresh, a scheduled
+task), pass `nonInteractive: true`. The event still counts in charts, funnels
+and sequence triggers, but it does not make the person active, and it does
+not start or extend a session. It sends `$non_interactive: true` in the
+properties; sending that property yourself works the same.
+
+```swift
+events.capture("feed.refreshed", properties: ["items": 12], nonInteractive: true)
+```
 
 Pass `account` in `FounderHQEventsConfiguration` to install context before the
 first automatic event. `setAccount`, `setAccountProperties`, `clearAccount`
@@ -456,6 +466,15 @@ installs it on the simulator, taps a real control, and prints one line per
 check.
 
 ## Release notes
+
+### 1.4.0
+
+- New: `nonInteractive: Bool = false` on `capture` and `captureAndWait`, for
+  an event the person did not cause. It sends `$non_interactive: true` in the
+  properties. Such an event does not rotate or extend the session and never
+  sends `$session_start`.
+- New: `FounderHQProtocolConstants.nonInteractiveProperty`.
+- The pod version and the SDK version sent on the wire are both `1.4.0`.
 
 ### 1.3.0
 
