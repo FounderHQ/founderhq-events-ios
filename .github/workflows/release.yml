@@ -34,12 +34,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v6
-      - name: Publish CocoaPod
-        env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
-        run: |
-          test -n "$COCOAPODS_TRUNK_TOKEN"
-          pod trunk push FounderHQEvents.podspec
+      # CocoaPods Trunk is read-only since 2 December 2026. Swift Package
+      # Manager and `pod ..., :git` read the tag, so the release is the tag.
       - name: Create GitHub release
         uses: actions/github-script@v7
         with:
