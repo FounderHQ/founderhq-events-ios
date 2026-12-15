@@ -1,15 +1,15 @@
 {
   "repository": "FounderHQ/founderhq-events-ios",
   "version": "1.4.0",
-  "sourceCommit": "f274194f164c4f9d0b1a96302448e71c57a16cba",
+  "sourceCommit": "000072d13590a7e4713170d73d5887328d93e084",
   "files": {
-    ".github/workflows/release.yml": "f8f80a55ba9c8f69785cc99382881962b5288cba8bf629ef141e4a5e6d6d9404",
+    ".github/workflows/release.yml": "1c00146d9c65a23a5014a7b0003ec432ce70e0afe7587e6ef43990efc8774a69",
     ".gitignore": "14381eea8ee07ee2479db564fb75f9814f9a510041eb1eac35da5bd01adfc3c8",
     "Examples/FounderHQEventsSample/FounderHQEventsSampleApp.swift": "844ef28aca636ba01d25788b4644892d7b76a165b10b22d493bc3de089c8e7b6",
     "FounderHQEvents.podspec": "5aabc91d075637f9ac6c6d3553d3fec433103b48c1527d106defe4355206de79",
     "LICENSE": "11266b70b5ea51167849f8ff2fc81558da90acb971a670e5ee7787d8151c9ff0",
     "Package.swift": "fe681d617d9803220929080e6c5955ca7e9e8df80d3178625a08de7eefc214b7",
-    "README.md": "0abc5975608cae9ef20bfbc67e41c864abb26983a451cdc151a00e547780273f",
+    "README.md": "440f7e5024d4980f185e9128af02e4b0bde748dbc71e8d940bf079a96dc77101",
     "Sources/FounderHQEvents/AutomaticProperties.swift": "4ea699c744e9d2a35199bb7ecc94747d754a91dcd18113fa545f2955e5a6db73",
     "Sources/FounderHQEvents/ElementCapture.swift": "140af3c4b3934b16fa0abe7eed503300370c7851cc7db029364592651642262b",
     "Sources/FounderHQEvents/EventValidation.swift": "64af859d986bbc3d13a7c72931d68bf8774ead7389f2ec200d5296cc239c1954",

@@ -8,17 +8,14 @@ In Xcode, choose **File → Add Package Dependencies** and enter:
 
 Select version **1.4.0** or later. Swift Package Manager is the recommended installation method.
 
-For CocoaPods:
-
-```ruby
-pod 'FounderHQEvents', '~> 1.4.0'
-```
-
-For installation directly from the release tag:
+For CocoaPods, install from the release tag:
 
 ```ruby
 pod 'FounderHQEvents', :git => 'https://github.com/FounderHQ/founderhq-events-ios.git', :tag => 'v1.4.0'
 ```
+
+The CocoaPods Trunk registry stopped accepting new versions on 2 December
+2026, so `pod 'FounderHQEvents'` without `:git` installs 1.3.0 at most.
 
 Both installation methods use the same Swift implementation. Requires iOS 15 or later.
 
