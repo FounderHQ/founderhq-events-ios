@@ -78,6 +78,9 @@ public enum FounderHQProtocolConstants {
     /// The rage-tap window, and the quiet time before a second one may fire.
     public static let rageWindowMillis = 1000
 
+    /// Marks a fact about a person who did nothing themselves. Only true counts.
+    public static let nonInteractiveProperty = "$non_interactive"
+
     /// Registers a device for push. A control event: never stored as analytics.
     public static let pushDeviceRegisteredEvent = "$push_device_registered"
 

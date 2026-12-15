@@ -475,6 +475,75 @@ final class ProtocolTests: XCTestCase {
         XCTAssertEqual(account(3), "new-account")
     }
 
+    func testNonInteractiveEventsAreMarkedAndLeaveTheSessionAlone() async throws {
+        let clock = TestClock(Date(timeIntervalSince1970: 1_786_694_000))
+        let client = FounderHQEvents(
+            apiKey: "fhq_pk_non_interactive",
+            configuration: .init(
+                flushAt: 100,
+                flushInterval: 0,
+                captureLifecycle: false,
+                captureScreens: false,
+                captureSessions: true,
+                captureInstallUpdates: false,
+                remoteConfig: false
+            ),
+            dependencies: .init(
+                clock: clock,
+                uuid: TestUUIDProvider(
+                    uuids: (1...20).map {
+                        "30000000-0000-4000-8000-\(String(format: "%012d", $0))"
+                    },
+                    sessionIds: [
+                        "01989f2e-7800-7000-8000-000000000011",
+                        "01989f2e-7800-7000-8000-000000000012",
+                        "01989f2e-7800-7000-8000-000000000013",
+                    ]
+                ),
+                storage: TestStorage(),
+                transport: TestTransport(),
+                platformFacts: TestFacts(values: [:])
+            )
+        )
+        await client.captureAndWait("report.opened")
+        // Past the idle timeout: an ordinary event here would start a new session.
+        clock.value.addTimeInterval(31 * 60)
+        await client.captureAndWait(
+            "report.refreshed", properties: ["rows": 3], nonInteractive: true
+        )
+        // The raw property works the same, and false never removes it.
+        await client.captureAndWait(
+            "digest.shown", properties: ["$non_interactive": true], nonInteractive: false
+        )
+        await client.captureAndWait("export.tapped")
+
+        let persistedData = await client.persistedStateData()
+        let data = try XCTUnwrap(persistedData)
+        let persisted = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: data) as? [String: Any]
+        )
+        let queue = try XCTUnwrap(persisted["queue"] as? [[String: Any]])
+        func event(_ name: String) throws -> [String: Any] {
+            try XCTUnwrap(queue.first { $0["event"] as? String == name })
+        }
+        func flag(_ name: String) throws -> Bool? {
+            let properties = try event(name)["properties"] as? [String: Any]
+            return properties?["$non_interactive"] as? Bool
+        }
+        XCTAssertEqual(try flag("report.refreshed"), true)
+        XCTAssertEqual(try flag("digest.shown"), true)
+        XCTAssertNil(try flag("export.tapped"))
+        let openedSession = try event("report.opened")["session_id"] as? String
+        XCTAssertEqual(try event("report.refreshed")["session_id"] as? String, openedSession)
+        XCTAssertEqual(try event("digest.shown")["session_id"] as? String, openedSession)
+        XCTAssertNotEqual(try event("export.tapped")["session_id"] as? String, openedSession)
+        let names = queue.compactMap { $0["event"] as? String }
+        let refreshed = try XCTUnwrap(names.firstIndex(of: "report.refreshed"))
+        XCTAssertEqual(Array(names[refreshed...]), [
+            "report.refreshed", "digest.shown", "$session_start", "export.tapped",
+        ])
+    }
+
     func testPurchasePreparationTimeoutNeverBlocksCheckoutAndMarksContextUnacknowledged() async throws {
         let storage = TestStorage()
         let client = FounderHQEvents(
